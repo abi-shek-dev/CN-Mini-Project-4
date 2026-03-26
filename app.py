@@ -26,7 +26,7 @@ st.markdown("""
     """, unsafe_allow_html=True)
 
 # --- 2. LOAD THE MACHINE LEARNING MODEL ---
-@st.cache_resource # This keeps the model loaded in memory so it's fast
+@st.cache_resource
 def load_model():
     model_path = "models/sleep_model.pkl"
     if os.path.exists(model_path):
@@ -37,28 +37,28 @@ model_data = load_model()
 
 # --- 3. HEADER SECTION ---
 st.title("🌙 Sleep Quality Predictor") 
-st.subheader("A smart way to monitor and improve your sleep")
+st.subheader("Powered by Real-World Kaggle Health Data")
 st.divider()
 
 if not model_data:
-    st.error("⚠️ Model not found! Please run the Jupyter Notebook first to generate 'models/sleep_model.pkl'.")
+    st.error("⚠️ Model not found! Please run the Jupyter Notebook first.")
     st.stop()
 
 # --- 4. INPUT SECTION ---
-st.write("### 📝 Enter Your Daily Data")
+st.write("### 📝 Enter Your Health Data")
 
 col1, col2 = st.columns(2)
 
 with col1:
+    age = st.number_input("Age", min_value=10, max_value=100, step=1, value=25)
+    gender = st.selectbox("Gender", ["Male", "Female"])
     sleep_duration = st.number_input("Sleep Duration (in hours)", min_value=0.0, max_value=24.0, step=0.5, value=7.0)
-    caffeine_intake = st.selectbox("Caffeine Intake", ["None", "Low", "Moderate", "High"])
-    interruptions = st.radio("Sleep Interruptions (Woke up during the night?)", ["No", "Yes"])
+    bmi = st.selectbox("BMI Category", ["Normal", "Overweight", "Obese"])
 
 with col2:
-    exercise_duration = st.number_input("Exercise Duration (Minutes)", min_value=0, step=10, value=30)
-    screen_time = st.number_input("Screen Time Before Bed (Minutes)", min_value=0, step=10, value=60)
-    stress_level = st.slider("Stress Level", min_value=0, max_value=10, step=1, value=5)
-    mood = st.selectbox("Mood Before Sleep", ["Happy", "Neutral", "Sad", "Anxious"])
+    physical_activity = st.number_input("Physical Activity (minutes/day)", min_value=0, step=10, value=45)
+    stress_level = st.slider("Stress Level", min_value=1, max_value=10, step=1, value=5)
+    heart_rate = st.number_input("Resting Heart Rate (bpm)", min_value=40, max_value=120, step=1, value=70)
 
 st.divider()
 
@@ -74,26 +74,25 @@ with col4:
 if predict_btn:
     st.write("### 📊 Prediction Results")
     
-    # 1. Map text inputs to the numbers the model expects (alphabetical order based on pandas cat.codes)
-    caffeine_map = {"High": 0, "Low": 1, "Moderate": 2, "None": 3}
-    mood_map = {"Anxious": 0, "Happy": 1, "Neutral": 2, "Sad": 3}
-    int_map = {"No": 0, "Yes": 1}
+    # Map text inputs to exactly what the model learned from the Kaggle dataset
+    gender_map = {"Female": 0, "Male": 1}
+    bmi_map = {"Normal": 0, "Obese": 1, "Overweight": 2}
     
-    # 2. Format the user's data exactly how the model was trained
+    # Format the data
     user_data = pd.DataFrame([{
-        'Sleep_Duration': sleep_duration,
-        'Exercise_Duration': exercise_duration,
-        'Screen_Time': screen_time,
-        'Stress_Level': stress_level,
-        'Caffeine_Intake': caffeine_map[caffeine_intake],
-        'Mood': mood_map[mood],
-        'Interruptions': int_map[interruptions]
+        'Age': age,
+        'Gender': gender_map[gender],
+        'Sleep Duration': sleep_duration,
+        'Physical Activity Level': physical_activity,
+        'Stress Level': stress_level,
+        'BMI Category': bmi_map[bmi],
+        'Heart Rate': heart_rate
     }])
     
-    # Ensure columns match the training features exactly
+    # Ensure columns match the training phase
     user_data = user_data[model_data['features']]
     
-    # 3. Make the prediction
+    # Make prediction
     model = model_data['model']
     prediction = model.predict(user_data)[0]
     
@@ -105,22 +104,22 @@ if predict_btn:
     else:
         st.error(f"**Predicted Sleep Quality: {prediction}** 😫")
         
-    # Provide Actionable Insights based on the inputs
+    # Provide Actionable Insights
     st.write("#### 💡 Suggestions/Tips for you:")
     tips_given = False
     
-    if screen_time > 60:
-        st.info("📉 Try reducing screen time to under an hour before bed. The blue light messes with your melatonin.")
-        tips_given = True
-    if exercise_duration < 20:
-        st.info("🏃‍♂️ Even 20 minutes of light exercise during the day can significantly boost your deep sleep.")
-        tips_given = True
-    if caffeine_intake in ["Moderate", "High"]:
-        st.info("☕ Try cutting off caffeine a few hours earlier in the day.")
+    if physical_activity < 30:
+        st.info("🏃‍♂️ Try to get at least 30 minutes of physical activity daily to improve sleep.")
         tips_given = True
     if stress_level >= 7:
-        st.info("🧘‍♀️ Your stress levels are high. Consider a 5-minute meditation or reading before sleeping.")
+        st.info("🧘‍♀️ High stress detected! Consider a 5-minute meditation before sleeping.")
+        tips_given = True
+    if heart_rate > 80:
+        st.info("❤️ Your resting heart rate is a bit high. Deep breathing exercises can help lower it before bed.")
+        tips_given = True
+    if bmi != "Normal":
+        st.info("🥗 Maintaining a healthy diet alongside your exercise can significantly boost deep sleep.")
         tips_given = True
         
     if not tips_given:
-        st.info("🌟 Great job! Your habits look solid. Keep it up for consistent sleep.")
+        st.info("🌟 Great job! Your health habits look solid. Keep it up!")
