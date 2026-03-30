@@ -1,23 +1,23 @@
-# 🌙 Sleep Quality Predictor
+# 💤 Sleep Quality Predictor
 
-A Machine Learning web application built with Python and Streamlit that predicts a user's sleep quality (Good, Average, Poor) based on daily health and lifestyle metrics. 
+A Machine Learning web application built with **Streamlit** that
+predicts a user's sleep quality based on lifestyle and health metrics.
 
-This project utilizes real-world data from the [Kaggle Sleep Health and Lifestyle Dataset](https://www.kaggle.com/datasets/uom190346a/sleep-health-and-lifestyle-dataset) to analyze how factors like physical activity, stress, and BMI impact overall rest.
+## 🚀 Features
 
-## ✨ Features
-* **Machine Learning Prediction:** Uses a trained Random Forest Classifier to evaluate health data and predict sleep quality.
-* **Interactive Web UI:** Built with Streamlit for a clean, responsive, and user-friendly experience.
-* **Personalized Health Insights:** Provides actionable, dynamic tips based on the user's specific inputs (e.g., warnings for high resting heart rate or high stress).
-* **Edge-Case Handling:** The training pipeline includes synthetic data injection to ensure the model correctly identifies extreme sleep deprivation and high-stress scenarios.
+-   Predicts sleep quality using ML model
+-   Clean and interactive UI
+-   Based on real dataset (Kaggle Sleep Health & Lifestyle)
 
-## 🛠️ Technologies Used
-* **Language:** Python
-* **Frontend/UI:** Streamlit
-* **Machine Learning:** scikit-learn (Random Forest Classifier)
-* **Data Processing:** pandas, NumPy
-* **Model Serialization:** joblib
+## 🛠️ Tech Stack
+
+-   Python
+-   Streamlit
+-   scikit-learn
+-   pandas
 
 ## 📂 Project Structure
+
 ```text
 sleep-quality-predictor/
 │
@@ -33,3 +33,41 @@ sleep-quality-predictor/
 ├── app.py                                      # The main Streamlit web application
 ├── requirements.txt                            # Python dependencies
 └── README.md                                   # Project documentation
+
+## ▶️ How to Run
+
+1.  Install dependencies: pip install -r requirements.txt
+
+2.  Train model:
+
+-   Open notebook
+-   Run all cells
+
+3.  Run app: streamlit run app.py
+
+## 📊 Input Features
+
+-   Age
+-   Gender
+-   Sleep Duration
+-   Physical Activity Level
+-   Stress Level
+-   BMI Category
+-   Heart Rate
+-   Daily Steps
+-   Blood Pressure
+-   Sleep Disorder
+
+## 🎯 Output
+
+Predicts Sleep Quality: - Good 🌟 - Average 😐 - Poor 🥱
+
+## 💡 Future Improvements
+
+-   Deploy online
+-   Add graphs
+-   Improve accuracy
+
+------------------------------------------------------------------------
+
+Made with ❤️ by Xe54z
